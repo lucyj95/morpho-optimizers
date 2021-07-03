@@ -62,7 +62,7 @@
     ).send(fromTestWallet);
     console.log(`c${assetName} "Borrow" operation successful`, '\n');
 
-	console.log(supplyResult.events.MyLog);
+	  console.log(supplyResult.events.MyLog);
 
     // if (supplyResult.events.MyLog.returnValues[1] != 0) {
     //   throw Error('Redeem Error Code: '+supplyResult.events.MyLog.returnValues[1]);
