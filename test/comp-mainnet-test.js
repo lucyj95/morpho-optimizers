@@ -123,7 +123,7 @@ describe('CompPositionsManager Contract', () => {
       params: [usdtWhale],
     });
     const usdtWhaleSigner = await ethers.getSigner(usdtWhale);
-    usdcToken = await ethers.getContractAt(require(config.tokens.usdc.abi), config.tokens.usdc.address, usdtWhaleSigner);
+    usdtToken = await ethers.getContractAt(require(config.tokens.usdt.abi), config.tokens.usdt.address, usdtWhaleSigner);
     const usdtAmount = BigNumber.from(10).pow(10); // 10 000 USDT
     await hre.network.provider.send('hardhat_setBalance', [usdtWhale, utils.hexValue(ethAmount)]);
 
@@ -995,12 +995,12 @@ describe('CompPositionsManager Contract', () => {
   });
 
   xdescribe('Test attacks', () => {
-    it('Should not be DDOS by a lender or a group of lenders', async () => {});
+    it('Should not be DDOS by a lender or a group of lenders', async () => { });
 
-    it('Should not be DDOS by a borrower or a group of borrowers', async () => {});
+    it('Should not be DDOS by a borrower or a group of borrowers', async () => { });
 
-    it('Should not be subject to flash loan attacks', async () => {});
+    it('Should not be subject to flash loan attacks', async () => { });
 
-    it('Should not be subjected to Oracle Manipulation attacks', async () => {});
+    it('Should not be subjected to Oracle Manipulation attacks', async () => { });
   });
 });
