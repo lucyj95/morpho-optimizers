@@ -22,8 +22,6 @@ contract Config {
     address variableDebtDai = 0x8619d80FB0141ba7F184CbF22fd724116D9f7ffC;
     address variableDebtUsdc = 0xFCCf3cAbbe80101232d343252614b6A3eE81C989;
 
-    // Aave V3
-
     address poolDataProviderAddress = 0x69FA688f1Dc47d4B5d8029D5a35FB7a548310654;
     address poolAddressesProviderAddress = 0xa97684ead0e402dC232d5A977953DF7ECBaB3CDb;
     address rewardsControllerAddress = 0x929EC64c34a17401F460460D4B9390518E5B473e;
