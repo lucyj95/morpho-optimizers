@@ -56,7 +56,7 @@ jobs:
           version: nightly
 
       - name: Run tests
-        run: make ci-compound
+        run: make test PROTOCOL=compound
         env:
           NETWORK: eth-mainnet
           ALCHEMY_KEY: ${{ secrets.ALCHEMY_KEY }}
