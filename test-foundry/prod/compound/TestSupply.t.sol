@@ -71,8 +71,8 @@ contract TestSupply is TestSetup {
         poolTokens[0] = address(test.poolToken);
         test.unclaimedRewardsBefore = lens.getUserUnclaimedRewards(poolTokens, address(supplier1));
 
-        test.underlyingOnPoolBefore = test.balanceOnPool.mul(test.poolSupplyIndex);
         test.underlyingInP2PBefore = test.balanceInP2P.mul(test.p2pSupplyIndex);
+        test.underlyingOnPoolBefore = test.balanceOnPool.mul(test.poolSupplyIndex);
         test.totalUnderlyingBefore = test.underlyingOnPoolBefore + test.underlyingInP2PBefore;
 
         assertLe(
