@@ -21,7 +21,6 @@ contract TestBorrow is TestSetup {
         uint256 borrowedBalanceBefore;
         uint256 borrowedBalanceAfter;
         uint256 morphoBorrowedOnPoolBefore;
-        uint256 morphoBorrowedBalanceOnPoolBefore;
         uint256 morphoUnderlyingBalanceBefore;
         bool p2pDisabled;
         uint256 p2pSupplyDelta;
@@ -34,7 +33,6 @@ contract TestBorrow is TestSetup {
         uint256 balanceInP2P;
         uint256 balanceOnPool;
         uint256 unclaimedRewardsBefore;
-        uint256 unclaimedRewardsAfter;
         uint256 borrowedOnPoolBefore;
         uint256 borrowedInP2PBefore;
         uint256 totalBorrowedBefore;
@@ -66,9 +64,6 @@ contract TestBorrow is TestSetup {
         test.p2pDisabled = morpho.p2pDisabled(address(test.borrowedPoolToken));
         test.borrowedBalanceBefore = test.borrowed.balanceOf(address(borrower1));
         test.morphoBorrowedOnPoolBefore = test.borrowedPoolToken.borrowBalanceCurrent(
-            address(morpho)
-        );
-        test.morphoBorrowedBalanceOnPoolBefore = test.borrowedPoolToken.balanceOfUnderlying(
             address(morpho)
         );
         test.morphoUnderlyingBalanceBefore = test.borrowed.balanceOf(address(morpho));
@@ -123,13 +118,6 @@ contract TestBorrow is TestSetup {
             address(borrower1)
         );
 
-        address[] memory borrowedPoolTokens = new address[](1);
-        borrowedPoolTokens[0] = address(test.borrowedPoolToken);
-        test.unclaimedRewardsBefore = lens.getUserUnclaimedRewards(
-            borrowedPoolTokens,
-            address(borrower1)
-        );
-
         test.borrowedInP2PBefore = test.balanceInP2P.mul(test.p2pBorrowIndex);
         test.borrowedOnPoolBefore = test.balanceOnPool.mul(test.poolBorrowIndex);
         test.totalBorrowedBefore = test.borrowedOnPoolBefore + test.borrowedInP2PBefore;
@@ -145,18 +133,27 @@ contract TestBorrow is TestSetup {
             "unexpected borrowed balance change"
         );
         assertLe(
-            test.borrowedOnPoolBefore + test.borrowedInP2PBefore,
+            test.totalBorrowedBefore,
             test.borrowedAmount,
             "greater borrowed amount than expected"
         );
         assertGe(
-            test.borrowedOnPoolBefore + test.borrowedInP2PBefore + 10**(test.borrowedDecimals / 2),
+            test.totalBorrowedBefore + 10**(test.borrowedDecimals / 2),
             test.borrowedAmount,
             "unexpected borrowed amount"
         );
-        if (morpho.p2pDisabled(address(test.borrowedPoolToken)))
-            assertEq(test.balanceInP2P, 0, "unexpected p2p balance");
-        assertEq(test.unclaimedRewardsBefore, 0, "unclaimed rewards not zero");
+        if (test.p2pDisabled) assertEq(test.balanceInP2P, 0, "unexpected p2p balance");
+
+        address[] memory borrowedPoolTokens = new address[](1);
+        borrowedPoolTokens[0] = address(test.borrowedPoolToken);
+        if (address(rewardsManager) != address(0)) {
+            test.unclaimedRewardsBefore = lens.getUserUnclaimedRewards(
+                borrowedPoolTokens,
+                address(borrower1)
+            );
+
+            assertEq(test.unclaimedRewardsBefore, 0, "unclaimed rewards not zero");
+        }
 
         if (test.p2pSupplyDelta <= test.borrowedAmount.div(test.poolSupplyIndex))
             assertGe(
@@ -190,10 +187,6 @@ contract TestBorrow is TestSetup {
 
         vm.roll(block.number + 500);
 
-        test.unclaimedRewardsAfter = lens.getUserUnclaimedRewards(
-            borrowedPoolTokens,
-            address(borrower1)
-        );
         (test.borrowedOnPoolAfter, test.borrowedInP2PAfter, test.totalBorrowedAfter) = lens
         .getCurrentBorrowBalanceInOf(address(test.borrowedPoolToken), address(borrower1));
 
@@ -232,11 +225,12 @@ contract TestBorrow is TestSetup {
             "unexpected total borrowed amount"
         );
         if (
+            address(rewardsManager) != address(0) &&
             test.borrowedOnPoolAfter > 0 &&
             morpho.comptroller().compBorrowSpeeds(address(test.borrowedPoolToken)) > 0
         )
             assertGt(
-                test.unclaimedRewardsAfter,
+                lens.getUserUnclaimedRewards(borrowedPoolTokens, address(borrower1)),
                 test.unclaimedRewardsBefore,
                 "lower unclaimed rewards"
             );
@@ -278,7 +272,7 @@ contract TestBorrow is TestSetup {
         uint96 _amount
     ) public {
         address[] memory activeMarkets = getAllFullyActiveMarkets();
-        address[] memory activeCollateralMarkets = getAllFullyActiveMarkets();
+        address[] memory activeCollateralMarkets = getAllFullyActiveCollateralMarkets();
 
         _borrowMarketIndex = uint8(_borrowMarketIndex % activeMarkets.length);
         _collateralMarketIndex = uint8(_collateralMarketIndex % activeCollateralMarkets.length);
@@ -296,9 +290,9 @@ contract TestBorrow is TestSetup {
                 test.collateralPrice,
                 test.collateralFactor
             ); // Not enough collateral because of compound rounding errors.
-            _tip(address(test.collateral), address(borrower1), test.collateralAmount);
 
             if (test.collateralAmount > 0) {
+                _tip(address(test.collateral), address(borrower1), test.collateralAmount);
                 borrower1.approve(address(test.collateral), test.collateralAmount);
                 borrower1.supply(address(test.collateralPoolToken), test.collateralAmount);
             }
